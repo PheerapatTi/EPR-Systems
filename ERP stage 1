@@ -1,0 +1,372 @@
+/**************************************
+ GOOGLE SHEET ERP SYSTEM
+ Single Code Version
+**************************************/
+
+const SS = SpreadsheetApp.getActiveSpreadsheet();
+
+
+function onOpen(){
+  SpreadsheetApp.getUi()
+  .createMenu("ERP SYSTEM")
+  .addItem("Setup ERP Database","setupERP")
+  .addItem("Dashboard","dashboard")
+  .addToUi();
+}
+
+
+/**************************************
+ CREATE DATABASE
+**************************************/
+
+function setupERP(){
+
+const sheets = {
+
+"Customers":[
+"Customer_ID",
+"Customer_Name",
+"Company",
+"Phone",
+"Email",
+"Address",
+"Status",
+"Created_Date"
+],
+
+"Projects":[
+"Project_ID",
+"Project_Name",
+"Customer",
+"Start_Date",
+"End_Date",
+"Budget",
+"Actual_Cost",
+"Status"
+],
+
+"Invoices":[
+"Invoice_ID",
+"Customer",
+"Project",
+"Date",
+"Amount",
+"Paid",
+"Balance",
+"Status"
+],
+
+"Expenses":[
+"Expense_ID",
+"Date",
+"Category",
+"Description",
+"Vendor",
+"Amount",
+"Payment_Method",
+"Project_ID"
+],
+
+"Inventory":[
+"Item_ID",
+"Item_Name",
+"Category",
+"Stock_In",
+"Stock_Out",
+"Balance",
+"Unit_Cost"
+],
+
+"Suppliers":[
+"Supplier_ID",
+"Supplier_Name",
+"Contact",
+"Payment_Term"
+],
+
+"Tasks":[
+"Task_ID",
+"Project_ID",
+"Task_Name",
+"Owner",
+"Due_Date",
+"Status"
+],
+
+"Dashboard":[
+"KPI",
+"Value"
+]
+
+};
+
+
+for(let name in sheets){
+
+let sheet = SS.getSheetByName(name);
+
+if(!sheet){
+sheet = SS.insertSheet(name);
+}
+
+sheet.clear();
+
+sheet
+.getRange(1,1,1,sheets[name].length)
+.setValues([sheets[name]]);
+
+}
+
+SpreadsheetApp.getUi()
+.alert("ERP Database Created Successfully");
+
+}
+
+
+
+/**************************************
+ CUSTOMER
+**************************************/
+
+function addCustomer(
+name,
+company,
+phone,
+email,
+address
+){
+
+let sh=SS.getSheetByName("Customers");
+
+let id="CUS-"+Date.now();
+
+
+sh.appendRow([
+id,
+name,
+company,
+phone,
+email,
+address,
+"Active",
+new Date()
+]);
+
+return id;
+
+}
+
+
+
+/**************************************
+ PROJECT
+**************************************/
+
+function addProject(
+project,
+customer,
+budget
+){
+
+let sh=SS.getSheetByName("Projects");
+
+let id="PRO-"+Date.now();
+
+
+sh.appendRow([
+id,
+project,
+customer,
+new Date(),
+"",
+budget,
+0,
+"Active"
+]);
+
+
+return id;
+
+}
+
+
+
+/**************************************
+ EXPENSE
+**************************************/
+
+function addExpense(
+category,
+description,
+vendor,
+amount,
+payment,
+project
+){
+
+let sh=SS.getSheetByName("Expenses");
+
+
+let id="EXP-"+Date.now();
+
+
+sh.appendRow([
+id,
+new Date(),
+category,
+description,
+vendor,
+amount,
+payment,
+project
+]);
+
+
+}
+
+
+/**************************************
+ INVOICE
+**************************************/
+
+
+function createInvoice(
+customer,
+project,
+amount
+){
+
+let sh=
+SS.getSheetByName("Invoices");
+
+
+let id="INV-"+Date.now();
+
+
+sh.appendRow([
+id,
+customer,
+project,
+new Date(),
+amount,
+0,
+amount,
+"Unpaid"
+]);
+
+
+}
+
+
+
+/**************************************
+ INVENTORY
+**************************************/
+
+
+function addStock(
+item,
+category,
+qty,
+cost
+){
+
+let sh=
+SS.getSheetByName("Inventory");
+
+
+let id="STK-"+Date.now();
+
+
+sh.appendRow([
+id,
+item,
+category,
+qty,
+0,
+qty,
+cost
+]);
+
+}
+
+
+/**************************************
+ DASHBOARD
+**************************************/
+
+
+function dashboard(){
+
+let dash=
+SS.getSheetByName("Dashboard");
+
+
+dash.clear();
+
+
+let invoice=
+SS.getSheetByName("Invoices")
+.getRange("E2:E")
+.getValues()
+.flat()
+.reduce(
+(a,b)=>a+(Number(b)||0),0);
+
+
+let expense=
+SS.getSheetByName("Expenses")
+.getRange("F2:F")
+.getValues()
+.flat()
+.reduce(
+(a,b)=>a+(Number(b)||0),0);
+
+
+dash.appendRow([
+"Total Revenue",
+invoice
+]);
+
+
+dash.appendRow([
+"Total Expense",
+expense
+]);
+
+
+dash.appendRow([
+"Profit",
+invoice-expense
+]);
+
+
+}
+
+
+/**************************************
+ WEB APP
+**************************************/
+
+
+function doGet(){
+
+return HtmlService
+.createHtmlOutput(`
+
+<h1>ERP SYSTEM</h1>
+
+<h3>Modules</h3>
+
+<ul>
+<li>Customer Management</li>
+<li>Project Management</li>
+<li>Invoice</li>
+<li>Expense</li>
+<li>Inventory</li>
+<li>Dashboard</li>
+</ul>
+
+`);
+
+}
